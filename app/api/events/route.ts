@@ -1,5 +1,5 @@
 import { handle, json } from "@/lib/http";
-import { createEvent, domainWarnings, listEvents, tickAll } from "@/lib/service";
+import { createEvent, domainWarnings, existingEventWarning, listEvents, tickAll } from "@/lib/service";
 import { validate, type RawInput } from "@/lib/validate";
 import { MAX_FILE_BYTES, rawFromJson, readWorkbook } from "@/lib/validate";
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const finish = async (raw: RawInput | null, pre?: string[]) => {
       if (dry && raw && !pre?.length) {
         const v = validate(raw);
-        if (v.ok) return json({ ok: true, dry_run: true, event: v.event, guests: v.guests, warnings: [...v.warnings, ...(await domainWarnings([...v.guests.map((g) => g.email), v.event.host_email]))] });
+        if (v.ok) return json({ ok: true, dry_run: true, event: v.event, guests: v.guests, warnings: [...v.warnings, ...(await existingEventWarning(v.event.event_id)), ...(await domainWarnings([...v.guests.map((g) => g.email), v.event.host_email]))] });
         // an invalid file is reported to the host straight away, exactly as on a real upload
       }
       const r = await createEvent(raw, pre);

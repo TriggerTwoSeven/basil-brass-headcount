@@ -142,10 +142,14 @@ export async function createEvent(raw: RawInput | null, preErrors?: string[]): P
   const now = Date.now();
   const dw = await domainWarnings([...v.guests.map((g) => g.email), v.event.host_email]);
   const state = createState(v.event, v.guests, now, [...v.warnings, ...dw]);
-  const created = await getStore().put(evKey(v.event.event_id), state, null);
-  if (!created) {
-    return { ok: false, status: 409, errors: [`Event ${v.event.event_id} has already been uploaded. Each event can only be started once.`], host_notified: false };
+  // Uploading an event ID that already exists starts a fresh run and replaces the old one (the review step warns first).
+  // Otherwise a repeated upload of the same file, for example when re-running a test, would be refused.
+  let saved = false;
+  for (let i = 0; i < 8 && !saved; i++) {
+    const cur = await getStore().get<EventState>(evKey(v.event.event_id));
+    saved = await getStore().put(evKey(v.event.event_id), state, cur?.version ?? null);
   }
+  if (!saved) throw new ServiceError(503, "The event is busy, please retry.");
   await deliverQueued(v.event.event_id);
   return {
     ok: true,
@@ -317,6 +321,15 @@ export async function resendRecorded(id: string): Promise<{ requeued: number; se
   const s = (await load(id))!.data;
   const mine = s.outbox.filter((o) => ids.includes(o.id));
   return { requeued: ids.length, sent: mine.filter((o) => o.status === "sent").length, still_blocked: mine.filter((o) => o.status === "logged").length };
+}
+
+/** If this event ID already exists, say what starting again will replace. */
+export async function existingEventWarning(eventId: string): Promise<string[]> {
+  const cur = await load(eventId);
+  if (!cur) return [];
+  const s = cur.data;
+  const replies = Object.values(s.replies).flat().length;
+  return [`An event with ID ${eventId} already exists (${s.status === "running" ? "still open" : "closed"}, ${s.guests.length} guests, ${replies} repl${replies === 1 ? "y" : "ies"}). Sending will replace it and start over.`];
 }
 
 /** Warnings for addresses whose domain does not exist (they will bounce). */

@@ -19,14 +19,18 @@ describe("invitations", () => {
     expect(inv[0].body).toMatch(/dietary/);
     expect(inv.every((o) => o.status === "logged")).toBe(true); // honest: logged, not "sent"
   });
-  it("a second upload of the same event is refused and sends nothing more", async () => {
+  it("uploading an event ID that already exists starts a fresh run (re-running the same file works)", async () => {
     await start(EV, guests(2));
-    const { createEvent } = await import("@/lib/service");
+    await say("G001", "yes");
+    const { createEvent, existingEventWarning } = await import("@/lib/service");
     const { rawFromJson } = await import("@/lib/validate");
+    expect((await existingEventWarning("EV-01"))[0]).toMatch(/already exists.*1 reply.*replace it/);
     const r = await createEvent(rawFromJson({ event: EV, guests: guests(2) }));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.status).toBe(409);
-    expect(await ofKind("invite")).toHaveLength(2);
+    expect(r.ok).toBe(true);
+    const s = await state();
+    expect(Object.keys(s.replies)).toHaveLength(0); // the old run's replies are gone
+    expect(s.guests.every((g) => g.phase === "AWAITING")).toBe(true);
+    expect(await ofKind("invite")).toHaveLength(2); // exactly one invitation per guest in the new run
   });
 });
 
