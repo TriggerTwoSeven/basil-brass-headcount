@@ -1,0 +1,133 @@
+{
+  "file": "02_dinner_full_15_guests_cap12.xlsx",
+  "event_id": "EV-02",
+  "steps": [
+    {
+      "say": {
+        "guest_id": "G002",
+        "text": "Yes, will bring my wife, she is vegetarian"
+      },
+      "why": "accept + 1 plus-one + dietary"
+    },
+    {
+      "say": {
+        "guest_id": "G003",
+        "text": "maybe, let me check"
+      },
+      "why": "unclear -> one clarification email"
+    },
+    {
+      "say": {
+        "guest_id": "G005",
+        "text": "Sorry, I cannot attend"
+      },
+      "why": "decline -> no reminders ever"
+    },
+    {
+      "say": {
+        "guest_id": "G006",
+        "text": "haan aa raha hu, 2 friends bhi aa rahe hain, one is jain"
+      },
+      "why": "Hinglish + 2 plus-ones + dietary"
+    },
+    {
+      "say": {
+        "guest_id": "G007",
+        "text": "Please don't email me again."
+      },
+      "why": "do-not-contact -> suppressed"
+    },
+    {
+      "say": {
+        "guest_id": "G008",
+        "text": "Yes! We are three people. No dairy please"
+      },
+      "why": "party of 3 + dietary"
+    },
+    {
+      "say": {
+        "guest_id": "G001",
+        "text": "Count me in, with my husband"
+      },
+      "why": "VIP accepts with 1 plus-one"
+    },
+    {
+      "advance": 16,
+      "why": "t+16 min: first reminders go to guests who have not replied"
+    },
+    {
+      "say": {
+        "guest_id": "G003",
+        "text": "still not sure, will try"
+      },
+      "why": "still unclear after clarification -> counted as not attending"
+    },
+    {
+      "say": {
+        "guest_id": "G010",
+        "text": "Yes"
+      },
+      "why": "plain accept"
+    },
+    {
+      "say": {
+        "guest_id": "G011",
+        "text": "Yes, bringing 2 colleagues"
+      },
+      "why": "party of 3 will not fit -> waitlist"
+    },
+    {
+      "say": {
+        "guest_id": "G012",
+        "text": "Yes, I am vegan"
+      },
+      "why": "takes the last seat if no VIP displaces it"
+    },
+    {
+      "advance": 16,
+      "why": "t+32 min: second (and last) reminders"
+    },
+    {
+      "say": {
+        "guest_id": "G009",
+        "text": "Yes, we are four people"
+      },
+      "why": "VIP replies LATE with a party of 4 -> bumps earlier non-VIPs"
+    },
+    {
+      "say": {
+        "guest_id": "G013",
+        "text": "I might come"
+      },
+      "why": "unclear, then silence -> NO_REPLY"
+    },
+    {
+      "advance": 14,
+      "why": "t+46 min: window closes -> escalation for silent VIP G004, final report, waitlist notices"
+    },
+    {
+      "say": {
+        "guest_id": "G014",
+        "text": "Yes, I'll be there"
+      },
+      "why": "reply AFTER close -> stored, not counted, report unchanged"
+    }
+  ],
+  "expect_final": [
+    "G001 | ATTENDING | 2",
+    "G002 | ATTENDING | 2",
+    "G003 | NO_REPLY | 0",
+    "G004 | NO_REPLY | 0",
+    "G005 | DECLINED | 0",
+    "G006 | ATTENDING | 3",
+    "G007 | DECLINED | 0",
+    "G008 | WAITLISTED | 0",
+    "G009 | ATTENDING | 4",
+    "G010 | ATTENDING | 1",
+    "G011 | WAITLISTED | 0",
+    "G012 | WAITLISTED | 0",
+    "G013 | NO_REPLY | 0",
+    "G014 | NO_REPLY | 0",
+    "G015 | NO_REPLY | 0"
+  ]
+}
