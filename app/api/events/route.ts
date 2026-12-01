@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { handle, json } from "@/lib/http";
+import { kickLoop } from "@/lib/scheduler";
 import { createEvent, domainWarnings, existingEventWarning, listEvents, tickAll } from "@/lib/service";
 import { validate, type RawInput } from "@/lib/validate";
 import { MAX_FILE_BYTES, rawFromJson, readWorkbook } from "@/lib/validate";
@@ -23,6 +25,7 @@ export async function POST(req: Request) {
         // an invalid file is reported to the host straight away, exactly as on a real upload
       }
       const r = await createEvent(raw, pre);
+      if (r.ok) after(() => kickLoop(new URL(req.url).origin)); // keep reminders and closing on schedule with nobody watching
       return json(r, r.ok ? 201 : r.status);
     };
     const ct = (req.headers.get("content-type") ?? "").toLowerCase();
@@ -53,7 +56,7 @@ export async function POST(req: Request) {
   });
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   // listing also moves every running event forward (reminders, closing, inbox), so the dashboard is always current
-  return handle(async () => { await tickAll(); return json({ events: await listEvents() }); });
+  return handle(async () => { await tickAll(); after(() => kickLoop(new URL(req.url).origin)); return json({ events: await listEvents() }); });
 }
