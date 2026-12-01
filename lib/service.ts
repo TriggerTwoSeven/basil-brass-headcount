@@ -128,6 +128,9 @@ export type CreateResult =
   | { ok: false; status: number; errors: string[]; host_notified: boolean };
 
 export async function createEvent(raw: RawInput | null, preErrors?: string[]): Promise<CreateResult> {
+  // On Vercel, memory is wiped between requests. Starting an event without a database would silently lose it.
+  if (process.env.VERCEL && getStore().kind === "memory")
+    throw new ServiceError(503, "The database is not connected: DATABASE_URL is missing in the deployment settings, so events cannot be saved.");
   const v: Validation = preErrors?.length ? { ok: false, errors: preErrors } : raw ? validate(raw) : { ok: false, errors: ["No data received."] };
   if (!v.ok) {
     const hostEmail = "hostEmail" in v ? v.hostEmail : undefined;

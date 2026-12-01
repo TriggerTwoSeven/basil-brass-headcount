@@ -42,6 +42,8 @@ export default function Overview() {
   const [fetchedAt, setFetchedAt] = useState(Date.now());
   const [, setTick] = useState(0);
   const [filter, setFilter] = useState("all");
+  const [local, setLocal] = useState(false);
+  useEffect(() => { setLocal(["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)); }, []);
 
   const [stage, setStage] = useState<Stage>("idle");
   const [mode, setMode] = useState<"file" | "type">("file");
@@ -314,7 +316,7 @@ export default function Overview() {
             <div><span>Reading replies</span><span className="pill">{llm === "keyword-fallback" ? "Keywords" : llm ? `${llm[0].toUpperCase()}${llm.slice(1)}` : "…"}</span></div>
             {conn?.connected && <div style={{ paddingRight: 16 }}><span className="small" style={{ opacity: .8 }}>{conn.email}</span></div>}
           </div>
-          <div style={{ marginTop: 18 }}><a className="btn sm" href="/settings">Manage</a></div>
+          {local && <div style={{ marginTop: 18 }}><a className="btn sm" href="/settings">Manage</a></div>}
         </section>
       </div>
     </>
