@@ -24,3 +24,5 @@ See `docs/PRD.md` (13 decisions, 5 flagged as needing approval).
 - Acknowledgment emails and AI-written answers to guest questions (never to declined/opted-out guests).
 - Gemini model default moved off the retired gemini-2.5-flash; answer cap raised so thinking models are not cut off.
 - Open: real Postgres (emulator only), deployment, Gmail in production (needs auth + hosted OAuth redirect), a background scheduler on Vercel, policy approvals in docs/PRD.md.
+- Deployed to Vercel (project `basilbrass`, domain basilbrass-three.vercel.app) with Neon Postgres via the Vercel integration, Gemini key and settings as environment variables; the production domain is public.
+- Found live: a repeated upload of the same event ID was refused (now starts a fresh run), and reminders were skipped when nobody called the app during the window (fixed with the background tick). Both re-verified on the live site.
